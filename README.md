@@ -11,8 +11,28 @@ A full-stack stock market dashboard that combines historical stock analysis, LST
 - **Watchlist:** Add, remove, and track favourite stocks with persistent storage.
 - **Market News:** Fetch financial news and analyze sentiment using VADER.
 - **Dashboard Settings:** Customize default stock, chart period, and notification preferences.
+## Screenshots
+
+### Overview Dashboard
+![Overview Dashboard](screenshots/dashboard.png)
+
+### AI Predictions
+![AI Predictions](screenshots/predictions.png)
+
+### Stock Explorer
+![Stock Explorer](screenshots/stock-explorer.png)
+
+### Watchlist
+![Watchlist](screenshots/watchlist.png)
+
+### Market News
+![Market News](screenshots/market-news.png)
+
+### Settings
+![Settings](screenshots/settings.png)
 
 ## Tech Stack
+
 
 **Frontend**
 - React.js
