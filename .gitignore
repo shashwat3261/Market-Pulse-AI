@@ -1,0 +1,13 @@
+# Python
+venv/
+__pycache__/
+.env
+.pytest_cache/
+
+# Node.js
+node_modules/
+dist/
+
+# Logs and system files
+*.log
+.DS_Store

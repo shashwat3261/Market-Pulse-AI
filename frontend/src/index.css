@@ -1,0 +1,97 @@
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+}
+
+html {
+  min-width: 320px;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: Inter, Arial, sans-serif;
+  background: #0b1118;
+  color: #edf2f7;
+}
+
+#root {
+  min-height: 100vh;
+  width: 100%;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.account-dropdown {
+  position: absolute;
+  top: 75px;
+  right: 18px;
+  width: 230px;
+  background: #111c26;
+  border: 1px solid #263744;
+  border-radius: 12px;
+  padding: 12px;
+  z-index: 1000;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+}
+
+.account-header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 5px 14px;
+}
+
+.account-header strong,
+.account-header small {
+  display: block;
+}
+
+.account-header strong {
+  color: #e8edf2;
+  font-size: 14px;
+}
+
+.account-header small {
+  color: #82909c;
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.account-divider {
+  height: 1px;
+  background: #263744;
+  margin: 4px 0 8px;
+}
+
+.account-dropdown button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  color: #a4b0ba;
+  cursor: pointer;
+  text-align: left;
+}
+
+.account-dropdown button:hover {
+  background: #1b2a36;
+  color: #e8edf2;
+}
