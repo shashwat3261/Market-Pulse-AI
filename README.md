@@ -60,7 +60,7 @@ marketpulse/
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/shashwat3261/Market-Pulse-AI.git
 cd marketpulse
 ```
 
