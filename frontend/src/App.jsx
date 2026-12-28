@@ -99,8 +99,12 @@ function App() {
       setError("");
 
       try {
-        const response = await API.get(
-          `/api/stocks/${symbol}?period=${period}`
+        const response = await API.post(
+          `/api/predictions/generate/${predictionSymbol}`,
+          {},
+          {
+            timeout: 180000
+          }
         );
 
         setStockData(response.data.data);
