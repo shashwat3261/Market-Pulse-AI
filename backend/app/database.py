@@ -1,3 +1,4 @@
+
 import os
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, URL
@@ -5,16 +6,37 @@ from sqlalchemy.orm import sessionmaker, declarative_base
 
 load_dotenv()
 
+required_vars = [
+    "DB_USER",
+    "DB_PASSWORD",
+    "DB_HOST",
+    "DB_NAME"
+]
+
+missing_vars = [
+    var for var in required_vars
+    if not os.getenv(var)
+]
+
+if missing_vars:
+    raise RuntimeError(
+        f"Missing database environment variables: {', '.join(missing_vars)}"
+    )
+
 DATABASE_URL = URL.create(
     drivername="postgresql+psycopg2",
     username=os.getenv("DB_USER"),
     password=os.getenv("DB_PASSWORD"),
     host=os.getenv("DB_HOST"),
-    port=int(os.getenv("DB_PORT")),
-    database=os.getenv("DB_NAME")
+    port=int(os.getenv("DB_PORT", "5432")),
+    database=os.getenv("DB_NAME"),
+    query={"sslmode": "require"}
 )
 
-engine = create_engine(DATABASE_URL)
+engine = create_engine(
+    DATABASE_URL,
+    pool_pre_ping=True
+)
 
 SessionLocal = sessionmaker(
     autocommit=False,
@@ -23,6 +45,7 @@ SessionLocal = sessionmaker(
 )
 
 Base = declarative_base()
+
 
 def get_db():
     db = SessionLocal()
