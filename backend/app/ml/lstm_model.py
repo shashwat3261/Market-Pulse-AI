@@ -1,13 +1,15 @@
+
 import numpy as np
 import torch
 import torch.nn as nn
 
-from sklearn.preprocessing import MinMaxScaler
-from sklearn.metrics import mean_absolute_error, mean_squared_error
+
+# Limit CPU thread usage on small hosting instances.
+torch.set_num_threads(1)
 
 
 class LSTMModel(nn.Module):
-    def __init__(self, input_size=1, hidden_size=50, num_layers=2):
+    def __init__(self, input_size=1, hidden_size=16, num_layers=1):
         super().__init__()
 
         self.lstm = nn.LSTM(
@@ -24,72 +26,76 @@ class LSTMModel(nn.Module):
         return self.fc(output[:, -1, :])
 
 
-def train_and_predict(prices, epochs=20):
-    prices = np.array(prices).reshape(-1, 1)
+
+def train_and_predict(prices, epochs=5):
+    prices = np.asarray(prices, dtype=np.float32).reshape(-1, 1)
 
     if len(prices) < 100:
         raise ValueError("At least 100 historical prices are required")
 
     split = int(len(prices) * 0.8)
 
-    scaler = MinMaxScaler()
-    train_data = scaler.fit_transform(prices[:split])
+    # NumPy-based MinMax scaling.
+    data_min = prices[:split].min()
+    data_max = prices[:split].max()
+    data_range = data_max - data_min
 
-    full_data = scaler.transform(prices)
+    if data_range == 0:
+        raise ValueError("Stock prices have no variation")
 
-    X_train = []
-    y_train = []
+    train_data = (prices[:split] - data_min) / data_range
+    full_data = (prices - data_min) / data_range
 
-    for i in range(60, split):
-        X_train.append(train_data[i - 60:i])
-        y_train.append(train_data[i])
+    X_train = np.array([
+        train_data[i - 60:i]
+        for i in range(60, split)
+    ], dtype=np.float32)
 
-    X_train = torch.tensor(np.array(X_train), dtype=torch.float32)
-    y_train = torch.tensor(np.array(y_train), dtype=torch.float32)
+    y_train = train_data[60:split].astype(np.float32)
 
     model = LSTMModel()
     criterion = nn.MSELoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
 
     model.train()
+    batch_size = 32
 
     for epoch in range(epochs):
-        optimizer.zero_grad()
+        for start in range(0, len(X_train), batch_size):
+            end = start + batch_size
 
-        outputs = model(X_train)
-        loss = criterion(outputs, y_train)
+            X_batch = torch.from_numpy(X_train[start:end])
+            y_batch = torch.from_numpy(y_train[start:end])
 
-        loss.backward()
-        optimizer.step()
+            optimizer.zero_grad(set_to_none=True)
+            outputs = model(X_batch)
+            loss = criterion(outputs, y_batch)
+            loss.backward()
+            optimizer.step()
 
-    X_test = []
-
-    for i in range(split, len(full_data)):
-        X_test.append(full_data[i - 60:i])
-
-    X_test = torch.tensor(np.array(X_test), dtype=torch.float32)
+    X_test = np.array([
+        full_data[i - 60:i]
+        for i in range(split, len(full_data))
+    ], dtype=np.float32)
 
     model.eval()
 
     with torch.no_grad():
-        predictions = model(X_test).numpy()
+        predictions = model(torch.from_numpy(X_test)).numpy()
 
-    predicted_prices = scaler.inverse_transform(predictions).flatten()
+        last_60_days = torch.from_numpy(
+            full_data[-60:].reshape(1, 60, 1).astype(np.float32)
+        )
 
-    actual_prices = prices[split:].flatten()
-
-    mae = mean_absolute_error(actual_prices, predicted_prices)
-    rmse = np.sqrt(mean_squared_error(actual_prices, predicted_prices))
-
-    last_60_days = torch.tensor(
-        full_data[-60:].reshape(1, 60, 1),
-        dtype=torch.float32
-    )
-
-    with torch.no_grad():
         next_prediction = model(last_60_days).numpy()
 
-    next_price = scaler.inverse_transform(next_prediction)[0][0]
+    predicted_prices = (predictions.flatten() * data_range) + data_min
+    actual_prices = prices[split:].flatten()
+
+    mae = np.mean(np.abs(actual_prices - predicted_prices))
+    rmse = np.sqrt(np.mean((actual_prices - predicted_prices) ** 2))
+
+    next_price = (next_prediction[0][0] * data_range) + data_min
 
     return {
         "predicted_price": round(float(next_price), 2),
